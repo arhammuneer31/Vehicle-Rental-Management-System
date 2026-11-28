@@ -1,3 +1,6 @@
+#ifndef STRUCT
+#define STRUCT
+
 #include<stdbool.h>
 
 #define MAX_RENTAL_VEHICLES 10
@@ -39,5 +42,7 @@ typedef struct
     float totalAmounts[MAX_RENTAL_VEHICLES];
     float lateFees[MAX_RENTAL_VEHICLES];
     float grandTotal;
-    bool status;
+    char status[20];
 } Rental;
+
+#endif

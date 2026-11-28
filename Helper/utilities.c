@@ -1,3 +1,6 @@
+#ifndef UTILITIES_HELPER
+#define UTILITIES_HELPER
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -192,3 +195,5 @@ bool isAlphanumeric(const char stringValue[])
 
     return true;
 }
+
+#endif

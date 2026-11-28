@@ -1,3 +1,6 @@
+#ifndef RENTAL_HELPER
+#define RENTAL_HELPER
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -225,3 +228,5 @@ int addRentalDb(Rental rental)
 
     return 1;
 }
+
+#endif

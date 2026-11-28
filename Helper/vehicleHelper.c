@@ -1,3 +1,6 @@
+#ifndef VEHICLE_HELPER
+#define VEHICLE_HELPER
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -693,3 +696,4 @@ bool getVehicleDetails(int vehicleId, Vehicle *vehicle)
     return false;
 }
 
+#endif

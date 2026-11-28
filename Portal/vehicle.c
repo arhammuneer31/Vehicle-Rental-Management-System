@@ -75,7 +75,7 @@ void deleteVehicle()
         return;
     }
 
-    deleteVehicleDB(vehicleId);
+    deleteVehicleDb(vehicleId);
 }
 
 // Vehicle filter criteria menu for admin
@@ -247,7 +247,7 @@ void filterVehicle()
 
         // Customers can only view available vehicles
         if (!isUserAdmin)
-            count = extractAvailableVehicles(results, count);
+            count = extractAvailableVehicle(results, count);
 
         if (count == 0)
         {
@@ -525,3 +525,4 @@ void returnVehicleFromMaintenance()
 
     printf("Vehicle has been received after maintainance sucessfully.");
 }
+

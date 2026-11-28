@@ -1,10 +1,13 @@
+#ifndef USER_HELPER
+#define USER_HELPER
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
 
-#include "../../env.h"
-#include "../../struct.c"
+#include "../env.h"
+#include "../struct.c"
 #include "./utilities.c"
 
 // Add a user to the csv file
@@ -313,3 +316,5 @@ bool saveCurrentUser(int userId)
 
     return true;
 }
+
+#endif

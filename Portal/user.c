@@ -6,6 +6,7 @@
 #include "../env.h"
 #include "../struct.c"
 #include "../Helper/userHelper.c"
+#include "../Helper/utilities.c"
 
 // Login for customer
 bool loginCustomer()
@@ -153,7 +154,7 @@ void registerCustomer()
         return;
     }
 
-    formatUsername(user.username);
+    formatString(user.username);
     user.userId = nextId(USER_DATA);
 
     addUser(user);
@@ -280,3 +281,4 @@ void logout()
     fclose(file);
     printf("Logged out successfully.\n");
 }
+
