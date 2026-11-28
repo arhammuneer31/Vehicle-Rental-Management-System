@@ -4,24 +4,25 @@
 #include <stdbool.h>
 
 #include "../env.h"
-#include "../struct.h"
-#include "../Utils/utilities.c"
-#include "../Utils/Database Utils/vehicleUtils.c"
-#include "../Utils/Database Utils/rentalUtils.c"
+#include "../struct.c"
+#include "../Helper/utilities.c"
+#include "../Helper/vehicleHelper.c"
+#include "../Helper/rentalHelper.c"
 
-
-void createRentalModule()
+// Add a rental
+void addRental()
 {
     Rental rental = {0};
 
     char input[100];
-    int vehicle_id, days;
-    int existingIndex;
     char choice[10];
 
-    rental.user_id = getCurrentUserId();
+    int vehicleId, days;
+    int existingIndex;
 
-    if (rental.user_id == -1)
+    rental.userId = getCurrentUserId();
+
+    if (rental.userId == -1)
     {
         printf("Please login first.\n");
         return;
@@ -34,20 +35,32 @@ void createRentalModule()
         printf("\nEnter Vehicle ID (0 to finish): ");
         readLine("", input, sizeof(input));
 
-        vehicle_id = atoi(input);
+        vehicleId = atoi(input);
 
-        if (vehicle_id == 0)
+        if (vehicleId == 0)
+        {
             break;
+        }
 
-        if (vehicle_id < 0)
+        if (vehicleId < 0)
         {
             printf("Invalid vehicle ID.\n");
             continue;
         }
 
-        // Check vehicle availability
-        if (!checkVehicleAvailability(vehicle_id))
+        // Fetch vehicle details
+        Vehicle vehicle;
+
+        if (!getVehicleDetails(vehicleId, &vehicle))
         {
+            printf("Vehicle does not exist.\n");
+            continue;
+        }
+
+        // Check vehicle availability
+        if (!vehicle.isAvailable)
+        {
+            printf("This vehicle is not available at the moment.\n");
             continue;
         }
 
@@ -67,7 +80,7 @@ void createRentalModule()
 
         for (int i = 0; i < rental.vehicleCount; i++)
         {
-            if (rental.vehicle_ids[i] == vehicle_id)
+            if (rental.vehicleIds[i] == vehicleId)
             {
                 existingIndex = i;
                 break;
@@ -78,14 +91,13 @@ void createRentalModule()
         {
             rental.totalDays[existingIndex] += days;
 
-            printf("\nRental days updated for Vehicle ID %d.\n",
-                   vehicle_id);
+            printf("\nRental days updated for Vehicle ID %d.\n", vehicleId);
         }
         else
         {
             int index = rental.vehicleCount;
 
-            rental.vehicle_ids[index] = vehicle_id;
+            rental.vehicleIds[index] = vehicleId;
             rental.totalDays[index] = days;
 
             rental.vehicleCount++;
@@ -93,17 +105,44 @@ void createRentalModule()
             printf("\nVehicle added successfully.\n");
         }
 
-        // Display current rental order
-        printf("\n========== CURRENT RENTAL ==========\n");
+        // Display current rental summary
+        float grandTotal = 0;
+
+
+        printf("\n========================== CURRENT RENTAL ==========================\n");
+        printf("%-10s %-12s %-15s %-12s %-12s %-12s %-12s\n",
+            "Vehicle ID", "Brand", "Model", "Category", "Days", "Daily Rate", "Total");
+        printf("---------------------------------------------------------------------\n");
 
         for (int i = 0; i < rental.vehicleCount; i++)
         {
-            printf("Vehicle ID: %d | Days: %d\n",
-                   rental.vehicle_ids[i],
-                   rental.totalDays[i]);
+            Vehicle vehicle;
+
+            if (!getVehicleDetails(rental.vehicleIds[i], &vehicle))
+            {
+                continue;
+            }
+
+            float totalAmount = vehicle.dailyRate * rental.totalDays[i];
+
+            printf("%-10d %-12s %-15s %-12s %-12d %-12.2f %-12.2f\n",
+                vehicle.vehicleId,
+                vehicle.brand,
+                vehicle.model,
+                vehicle.category,
+                rental.totalDays[i],
+                vehicle.dailyRate,
+                totalAmount);
+
+            grandTotal += totalAmount;
         }
 
-        printf("====================================\n");
+        printf("---------------------------------------------------------------------\n");
+        printf("%-73s %.2f\n", "Grand Total:", grandTotal);
+        printf("=====================================================================\n");
+
+        printf("\nGrand Total: %.2f\n", grandTotal);
+        printf("==================================================================\n");
 
         if (rental.vehicleCount == MAX_RENTAL_VEHICLES)
         {
@@ -114,9 +153,12 @@ void createRentalModule()
         printf("\nAdd another vehicle? (yes/no): ");
         readLine("", choice, sizeof(choice));
 
-        if (strcmp(choice, "no") == 0 ||
-            strcmp(choice, "NO") == 0 ||
-            strcmp(choice, "No") == 0)
+        for (int i = 0; choice[i] != '\0'; i++)
+        {
+            choice[i] = tolower((unsigned char)choice[i]);
+        }
+
+        if (strcmp(choice, "n") == 0 || strcmp(choice, "no") == 0)
         {
             break;
         }
@@ -128,8 +170,8 @@ void createRentalModule()
         return;
     }
 
-    // Create rental in database
-    int result = createRental(rental);
+    // Save rental in database
+    int result = addRentalDb(rental);
 
     if (result == 1)
     {

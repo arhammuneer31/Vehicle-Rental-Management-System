@@ -652,3 +652,44 @@ int extractAvailableVehicle(Vehicle vehicles[], int count)
     return availableCount;
 }
 
+// Get vehicle details using vehicleId
+bool getVehicleDetails(int vehicleId, Vehicle *vehicle)
+{
+    FILE *file = openFile(VEHICLE_DATA);
+
+    if (file == NULL)
+        return false;
+
+    char line[512];
+
+    while (fgets(line, sizeof(line), file) != NULL)
+    {
+        if (sscanf(line,
+                   "%d,%49[^,],%49[^,],%d,%29[^,],%29[^,],%19[^,],%19[^,],%f,%f,%d,%d",
+                   &vehicle->vehicleId,
+                   vehicle->brand,
+                   vehicle->model,
+                   &vehicle->year,
+                   vehicle->registrationNumber,
+                   vehicle->category,
+                   vehicle->fuelType,
+                   vehicle->transmission,
+                   &vehicle->dailyRate,
+                   &vehicle->dailyLateFee,
+                   &vehicle->isAvailable,
+                   &vehicle->onMaintainance) != 12)
+        {
+            continue;
+        }
+
+        if (vehicle->vehicleId == vehicleId)
+        {
+            fclose(file);
+            return true;
+        }
+    }
+
+    fclose(file);
+    return false;
+}
+

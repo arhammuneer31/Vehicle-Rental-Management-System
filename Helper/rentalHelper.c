@@ -1,76 +1,16 @@
-#ifndef RENTAL_UTILS_C
-#define RENTAL_UTILS_C
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
 #include <time.h>
 
-#include "../../env.h"
-#include "../../struct.h"
-#include "../../Utils/utilities.c"
-
-
-// Function already defined in vehicleUtils.c
-void updateVehicleAvailability(int vehicle_id);
-
-
-// Get daily rate of an available vehicle
-bool getVehicleDailyRate(int vehicle_id, float *dailyRate)
-{
-    FILE *file = fopen(VEHICLE_DATA, "r");
-
-    if (file == NULL)
-    {
-        printf("Error opening vehicle database.\n");
-        return false;
-    }
-
-    char line[512];
-    Vehicle vehicle;
-    int availability;
-
-    // Skip CSV header
-    fgets(line, sizeof(line), file);
-
-    while (fgets(line, sizeof(line), file) != NULL)
-    {
-        if (sscanf(line,
-                   "%d,%49[^,],%49[^,],%d,%29[^,],%29[^,],%19[^,],%19[^,],%f,%d",
-                   &vehicle.vehicle_id,
-                   vehicle.brand,
-                   vehicle.model,
-                   &vehicle.year,
-                   vehicle.registration_number,
-                   vehicle.category,
-                   vehicle.fuel_type,
-                   vehicle.transmission,
-                   &vehicle.daily_rate,
-                   &availability) != 10)
-        {
-            continue;
-        }
-
-        if (vehicle.vehicle_id == vehicle_id)
-        {
-            fclose(file);
-
-            if (availability == 0)
-                return false;
-
-            *dailyRate = vehicle.daily_rate;
-            return true;
-        }
-    }
-
-    fclose(file);
-    return false;
-}
-
+#include "../env.h"
+#include "../struct.c"
+#include "./utilities.c"
+#include "./vehicleHelper.c"
 
 // Create rental record
-int createRental(Rental rental)
+int addRentalDb(Rental rental)
 {
     if (rental.vehicleCount <= 0 ||
         rental.vehicleCount > MAX_RENTAL_VEHICLES)
@@ -79,18 +19,18 @@ int createRental(Rental rental)
     }
 
     // Check whether user exists
-    if (!recordExists(rental.user_id, USER_DATA))
+    if (!recordExists(rental.userId, USER_DATA))
     {
         printf("User does not exist.\n");
         return 0;
     }
 
-    // Validate vehicles and calculate individual amounts
     rental.grandTotal = 0;
 
+    // Validate vehicles and calculate individual amounts
     for (int i = 0; i < rental.vehicleCount; i++)
     {
-        if (rental.vehicle_ids[i] <= 0 ||
+        if (rental.vehicleIds[i] <= 0 ||
             rental.totalDays[i] <= 0)
         {
             return 0;
@@ -99,25 +39,35 @@ int createRental(Rental rental)
         // Prevent duplicate vehicle IDs
         for (int j = 0; j < i; j++)
         {
-            if (rental.vehicle_ids[i] == rental.vehicle_ids[j])
+            if (rental.vehicleIds[i] == rental.vehicleIds[j])
             {
                 printf("Duplicate vehicle found.\n");
                 return 0;
             }
         }
 
-        float dailyRate;
+        Vehicle vehicle;
 
-        if (!getVehicleDailyRate(rental.vehicle_ids[i], &dailyRate))
+        // Fetch vehicle details
+        if (!getVehicleDetails(rental.vehicleIds[i], &vehicle))
         {
-            printf("Vehicle %d is unavailable or does not exist.\n",
-                   rental.vehicle_ids[i]);
-
+            printf("Vehicle %d does not exist.\n", rental.vehicleIds[i]);
             return 0;
         }
 
+        // Check vehicle availability again
+        if (!vehicle.isAvailable)
+        {
+            printf("Vehicle %d is no longer available.\n",
+                   rental.vehicleIds[i]);
+            return 0;
+        }
+
+        // Calculate individual rental amount
         rental.totalAmounts[i] =
-            dailyRate * rental.totalDays[i];
+            vehicle.dailyRate * rental.totalDays[i];
+
+        rental.lateFees[i] = 0;
 
         rental.grandTotal += rental.totalAmounts[i];
     }
@@ -127,16 +77,18 @@ int createRental(Rental rental)
     struct tm *currentDate = localtime(&currentTime);
 
     if (currentDate == NULL)
+    {
         return -1;
+    }
 
     struct tm startingDate = *currentDate;
 
-    strftime(rental.starting_date,
-             sizeof(rental.starting_date),
+    strftime(rental.startingDate,
+             sizeof(rental.startingDate),
              "%Y-%m-%d",
              &startingDate);
 
-    // Calculate return dates for each vehicle
+    // Calculate return dates
     for (int i = 0; i < rental.vehicleCount; i++)
     {
         struct tm returnDate = startingDate;
@@ -151,7 +103,7 @@ int createRental(Rental rental)
                  &returnDate);
     }
 
-    rental.isActive = true;
+    strcpy(rental.status, "Active");
 
     // Create rental file and header if it does not exist or is empty
     FILE *file = fopen(RENTAL_DATA, "a+");
@@ -167,15 +119,15 @@ int createRental(Rental rental)
     if (ftell(file) == 0)
     {
         fprintf(file,
-                "rental_id,user_id,starting_date,vehicleCount,"
-                "vehicle_ids,totalDays,returnDates,totalAmounts,"
-                "grandTotal,isActive\n");
+                "rentalId,userId,startingDate,vehicleCount,"
+                "vehicleIds,totalDays,returnDates,totalAmounts,"
+                "lateFees,grandTotal,status\n");
     }
 
     fclose(file);
 
     // Generate rental ID
-    rental.rental_id = nextId(RENTAL_DATA);
+    rental.rentalId = nextId(RENTAL_DATA);
 
     // Open file to insert rental
     file = fopen(RENTAL_DATA, "a");
@@ -188,9 +140,9 @@ int createRental(Rental rental)
 
     // Insert basic rental information
     fprintf(file, "%d,%d,%s,%d,",
-            rental.rental_id,
-            rental.user_id,
-            rental.starting_date,
+            rental.rentalId,
+            rental.userId,
+            rental.startingDate,
             rental.vehicleCount);
 
     // Insert vehicle IDs
@@ -198,7 +150,7 @@ int createRental(Rental rental)
     {
         fprintf(file, "%s%d",
                 i == 0 ? "" : ";",
-                rental.vehicle_ids[i]);
+                rental.vehicleIds[i]);
     }
 
     fprintf(file, ",");
@@ -231,33 +183,45 @@ int createRental(Rental rental)
                 rental.totalAmounts[i]);
     }
 
+    fprintf(file, ",");
+
+    // Insert individual late fees
+    for (int i = 0; i < rental.vehicleCount; i++)
+    {
+        fprintf(file, "%s%.2f",
+                i == 0 ? "" : ";",
+                rental.lateFees[i]);
+    }
+
     // Insert grand total and rental status
-    fprintf(file, ",%.2f,%d\n",
+    fprintf(file, ",%.2f,%s\n",
             rental.grandTotal,
-            rental.isActive);
+            rental.status);
 
     fclose(file);
 
     // Mark all rented vehicles as unavailable
     for (int i = 0; i < rental.vehicleCount; i++)
     {
-        updateVehicleAvailability(rental.vehicle_ids[i]);
+        updateVehicleAvailability(rental.vehicleIds[i], false);
     }
 
-    printf("\nRental ID: %d\n", rental.rental_id);
-    printf("Starting Date: %s\n", rental.starting_date);
+    // Display saved rental details
+    printf("\n========== RENTAL DETAILS ==========\n");
+    printf("Rental ID: %d\n", rental.rentalId);
+    printf("Starting Date: %s\n", rental.startingDate);
 
     for (int i = 0; i < rental.vehicleCount; i++)
     {
-        printf("\nVehicle ID: %d\n", rental.vehicle_ids[i]);
+        printf("\nVehicle ID: %d\n", rental.vehicleIds[i]);
         printf("Rental Days: %d\n", rental.totalDays[i]);
         printf("Return Date: %s\n", rental.returnDates[i]);
         printf("Amount: %.2f\n", rental.totalAmounts[i]);
     }
 
     printf("\nGrand Total: %.2f\n", rental.grandTotal);
+    printf("Status: %s\n", rental.status);
+    printf("====================================\n");
 
     return 1;
 }
-
-#endif
