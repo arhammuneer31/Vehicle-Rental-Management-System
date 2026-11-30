@@ -28,14 +28,13 @@
 
 4. Rental Management (Admin & Customer)
 Customer:
-- [ ] View Active Rentals
-- [ ] View Rental History
-- [ ] Cancel an Eligible Booking
+- [✓] View Active Rentals
+- [✓] View Rental History
 Admin:
-- [ ] View All Rentals
-- [ ] Search Rentals
-- [ ] View Rental Details
-- [ ] Track Rental Status (Active / Completed / Cancelled)
+- [✓] View All Rentals
+- [✓] Search Rentals
+- [✓] View Rental Details
+- [✓] Track Rental Status (Active / Completed / Cancelled)
 
 
 5. Vehicle Returns & Billing
@@ -46,6 +45,7 @@ Admin:
 - [ ] Generate Invoice
 - [ ] Update Rental Status to Completed
 - [ ] Update Vehicle Status to Available
+- [ ] Cancel an Eligible Booking
 
 
 6. Payments

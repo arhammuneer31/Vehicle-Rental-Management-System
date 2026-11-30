@@ -187,3 +187,219 @@ void addRental()
         printf("\nAn error occurred while creating the rental.\n");
     }
 }
+
+// View rental history
+void viewRentalHistory()
+{
+    Rental results[MAX_RENTALS];
+
+    char userId[20];
+    sprintf(userId, "%d", getCurrentUserId());
+
+    int count = filterRentalDb("userId", userId, results, MAX_RENTALS);
+
+    if (count <= 0)
+    {
+        printf("No rental history found.\n");
+        return;
+    }
+
+    printf("\n========== RENTAL HISTORY ==========\n");
+
+    for (int i = 0; i < count; i++)
+    {
+        viewRental(results[i]);
+    }
+}
+
+// View active rentals
+void viewActiveRentals()
+{
+    Rental results[MAX_RENTALS];
+
+    char userId[20];
+    sprintf(userId, "%d", getCurrentUserId());
+
+    int count = filterRentalDb("userId", userId, results, MAX_RENTALS);
+
+    if (count <= 0)
+    {
+        printf("No active rentals found.\n");
+        return;
+    }
+
+    count = extractActiveRental(results, count);
+
+    if (count == 0)
+    {
+        printf("No active rentals found.\n");
+        return;
+    }
+
+    printf("\n========== ACTIVE RENTALS ==========\n");
+
+    for (int i = 0; i < count; i++)
+    {
+        viewRental(results[i]);
+    }
+}
+
+// View rental details using rental ID
+void viewRentalDetail()
+{
+    char input[20];
+    Rental results[MAX_RENTALS];
+
+    readLine("Enter Rental ID: ", input, sizeof(input));
+
+    if (atoi(input) <= 0)
+    {
+        printf("Invalid rental ID.\n");
+        return;
+    }
+
+    int count = filterRentalDb("rentalId", input, results, MAX_RENTALS);
+
+    if (count == -1)
+    {
+        printf("Unable to fetch rental details.\n");
+        return;
+    }
+
+    if (count == 0)
+    {
+        printf("Rental not found.\n");
+        return;
+    }
+
+    viewRental(results[0]);
+}
+
+// Rental filter criteria menu
+void filterRental()
+{
+    int choice;
+    char input[100];
+    char filterField[30];
+    char filterValue[100];
+
+    Rental results[MAX_RENTALS];
+
+    while (1)
+    {
+        printf("\n========== SEARCH RENTALS ==========\n");
+        printf("1. Rental ID\n");
+        printf("2. User ID\n");
+        printf("3. Starting Date\n");
+        printf("4. Status\n");
+        printf("0. Back\n");
+
+        readLine("Select filter: ", input, sizeof(input));
+        choice = atoi(input);
+
+        if (choice == 0)
+            return;
+
+        switch (choice)
+        {
+            case 1:
+                strcpy(filterField, "rentalId");
+                break;
+
+            case 2:
+                strcpy(filterField, "userId");
+                break;
+
+            case 3:
+                strcpy(filterField, "startingDate");
+                break;
+
+            case 4:
+                strcpy(filterField, "status");
+                break;
+
+            default:
+                printf("Invalid choice. Please try again.\n");
+                continue;
+        }
+
+        readLine("Enter filter value: ", filterValue, sizeof(filterValue));
+
+        if (filterValue[0] == '\0')
+        {
+            printf("Filter value cannot be empty.\n");
+            continue;
+        }
+
+        // Validate rental ID and user ID
+        if (choice == 1 || choice == 2)
+        {
+            if (atoi(filterValue) <= 0)
+            {
+                printf("Please enter a valid ID.\n");
+                continue;
+            }
+        }
+
+        // Validate rental status
+        if (choice == 4)
+        {
+            formatString(filterValue);
+
+            if (strcmp(filterValue, "Active") != 0 &&
+                strcmp(filterValue, "Completed") != 0 &&
+                strcmp(filterValue, "Cancelled") != 0)
+            {
+                printf("Enter Active, Completed, or Cancelled.\n");
+                continue;
+            }
+        }
+
+        int count = filterRentalDb(filterField, filterValue, results, MAX_RENTALS);
+
+        if (count == -1)
+        {
+            printf("Unable to search rentals.\n");
+            continue;
+        }
+
+        if (count == 0)
+        {
+            printf("No matching rentals found.\n");
+            continue;
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            viewRental(results[i]);
+        }
+    }
+}
+
+// View all rentals
+void viewAllRentals()
+{
+    Rental results[MAX_RENTALS];
+
+    int count = viewAllRentalsDb(results, MAX_RENTALS);
+
+    if (count == -1)
+    {
+        printf("Unable to fetch rentals.\n");
+        return;
+    }
+
+    if (count == 0)
+    {
+        printf("No rentals found.\n");
+        return;
+    }
+
+    printf("\n========== ALL RENTALS ==========\n");
+
+    for (int i = 0; i < count; i++)
+    {
+        viewRental(results[i]);
+    }
+}
+

@@ -108,7 +108,6 @@ void addVehicle()
     addVehicleDb(vehicle);
 }
 
-
 // Delete a vehicle
 void deleteVehicle()
 {

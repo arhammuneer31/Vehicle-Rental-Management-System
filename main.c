@@ -30,6 +30,11 @@ void adminMenu()
         printf("8. View Profile\n");
         printf("9. Edit Username\n");
         printf("10. Edit Password\n");
+        printf("11. View Rental Details\n");
+        printf("12. View All Rentals\n");
+        printf("13. Search Rentals\n");
+        printf("14. View Customer Rental History\n");
+        printf("15. View Active Rentals\n");
         printf("0. Logout\n");
 
         readLine("Enter your choice: ", input, sizeof(input));
@@ -77,6 +82,26 @@ void adminMenu()
             editPassword();
             break;
 
+        case 11:
+            viewRentalDetail();
+            break;
+
+        case 12:
+            viewAllRentals();
+            break;
+
+        case 13:
+            filterRental();
+            break;
+
+        case 14:
+            viewRentalHistory();
+            break;
+
+        case 15:
+            viewActiveRentals();
+            break;
+
         case 0:
             logout();
             return;
@@ -99,9 +124,11 @@ void customerMenu()
         printf("1. View Available Vehicles\n");
         printf("2. Search Vehicles\n");
         printf("3. Add Rental\n");
-        printf("4. View Profile\n");
-        printf("5. Edit Username\n");
-        printf("6. Edit Password\n");
+        printf("4. View Rental History\n");
+        printf("5. View Active Rentals\n");
+        printf("6. View Profile\n");
+        printf("7. Edit Username\n");
+        printf("8. Edit Password\n");
         printf("0. Logout\n");
 
         readLine("Enter your choice: ", input, sizeof(input));
@@ -122,14 +149,22 @@ void customerMenu()
             break;
 
         case 4:
-            viewProfile();
+            viewRentalHistory();
             break;
 
         case 5:
-            editUsername();
+            viewActiveRentals();
             break;
 
         case 6:
+            viewProfile();
+            break;
+
+        case 7:
+            editUsername();
+            break;
+
+        case 8:
             editPassword();
             break;
 

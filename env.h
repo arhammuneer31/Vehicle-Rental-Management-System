@@ -8,5 +8,6 @@
 #define RENTAL_DATA "Database/rental.csv"
 
 #define MAX_VEHICLES 1000
+#define MAX_RENTALS 1000
 
 #endif
