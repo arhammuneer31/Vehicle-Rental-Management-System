@@ -37,52 +37,52 @@ void adminMenu()
 
         switch (choice)
         {
-            case 1:
-                addVehicle();
-                break;
+        case 1:
+            addVehicle();
+            break;
 
-            case 2:
-                viewVehicle();
-                break;
+        case 2:
+            viewVehicle();
+            break;
 
-            case 3:
-                filterVehicle();
-                break;
+        case 3:
+            filterVehicle();
+            break;
 
-            case 4:
-                updateVehicle();
-                break;
+        case 4:
+            updateVehicle();
+            break;
 
-            case 5:
-                deleteVehicle();
-                break;
+        case 5:
+            deleteVehicle();
+            break;
 
-            case 6:
-                sendVehicleForMaintenance();
-                break;
+        case 6:
+            sendVehicleForMaintenance();
+            break;
 
-            case 7:
-                returnVehicleFromMaintenance();
-                break;
+        case 7:
+            returnVehicleFromMaintenance();
+            break;
 
-            case 8:
-                viewProfile();
-                break;
+        case 8:
+            viewProfile();
+            break;
 
-            case 9:
-                editUsername();
-                break;
+        case 9:
+            editUsername();
+            break;
 
-            case 10:
-                editPassword();
-                break;
+        case 10:
+            editPassword();
+            break;
 
-            case 0:
-                logout();
-                return;
+        case 0:
+            logout();
+            return;
 
-            default:
-                printf("Invalid choice. Please try again.\n");
+        default:
+            printf("Invalid choice. Please try again.\n");
         }
     }
 }
@@ -109,36 +109,36 @@ void customerMenu()
 
         switch (choice)
         {
-            case 1:
-                viewAvailableVehicle();
-                break;
+        case 1:
+            viewAvailableVehicle();
+            break;
 
-            case 2:
-                filterVehicle();
-                break;
+        case 2:
+            filterVehicle();
+            break;
 
-            case 3:
-                addRental();
-                break;
+        case 3:
+            addRental();
+            break;
 
-            case 4:
-                viewProfile();
-                break;
+        case 4:
+            viewProfile();
+            break;
 
-            case 5:
-                editUsername();
-                break;
+        case 5:
+            editUsername();
+            break;
 
-            case 6:
-                editPassword();
-                break;
+        case 6:
+            editPassword();
+            break;
 
-            case 0:
-                logout();
-                return;
+        case 0:
+            logout();
+            return;
 
-            default:
-                printf("Invalid choice. Please try again.\n");
+        default:
+            printf("Invalid choice. Please try again.\n");
         }
     }
 }
@@ -179,24 +179,24 @@ int main()
 
         switch (choice)
         {
-            case 1:
-                loginCustomer();
-                break;
+        case 1:
+            loginCustomer();
+            break;
 
-            case 2:
-                loginAdmin();
-                break;
+        case 2:
+            loginAdmin();
+            break;
 
-            case 3:
-                registerCustomer();
-                break;
+        case 3:
+            registerCustomer();
+            break;
 
-            case 0:
-                printf("Thank you for using VRental!\n");
-                return 0;
+        case 0:
+            printf("Thank you for using VRental!\n");
+            return 0;
 
-            default:
-                printf("Invalid choice. Please try again.\n");
+        default:
+            printf("Invalid choice. Please try again.\n");
         }
     }
 

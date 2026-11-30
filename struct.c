@@ -41,6 +41,7 @@ typedef struct
     char returnDates[MAX_RENTAL_VEHICLES][20];
     float totalAmounts[MAX_RENTAL_VEHICLES];
     float lateFees[MAX_RENTAL_VEHICLES];
+    bool returned[MAX_RENTAL_VEHICLES];
     float grandTotal;
     char status[20];
 } Rental;

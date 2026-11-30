@@ -15,50 +15,99 @@ void addVehicle()
     char input[100];
 
     readLine("Enter Brand: ", vehicle.brand, sizeof(vehicle.brand));
-    readLine("Enter Model: ", vehicle.model, sizeof(vehicle.model));
 
-    readLine("Enter Year: ", input, sizeof(input));
-    vehicle.year = atoi(input);
-
-    readLine("Enter Registration Number: ", vehicle.registrationNumber, sizeof(vehicle.registrationNumber));
-    readLine("Enter Category: ", vehicle.category, sizeof(vehicle.category));
-    readLine("Enter Fuel Type: ", vehicle.fuelType, sizeof(vehicle.fuelType));
-    readLine("Enter Transmission: ", vehicle.transmission, sizeof(vehicle.transmission));
-
-    readLine("Enter Daily Rate: ", input, sizeof(input));
-    vehicle.dailyRate = atof(input);
-
-    readLine("Enter Daily Late Fee: ", input, sizeof(input));
-    vehicle.dailyLateFee = atof(input);
-
-    // Validate vehicle details
-    if (strlen(vehicle.brand) == 0 ||
-        strlen(vehicle.model) == 0 ||
-        !isAlphanumeric(vehicle.registrationNumber) ||
-        strlen(vehicle.category) == 0 ||
-        strlen(vehicle.fuelType) == 0 ||
-        strlen(vehicle.transmission) == 0 ||
-        vehicle.year < 1900 || vehicle.year > 2026 ||
-        vehicle.dailyRate <= 0 ||
-        vehicle.dailyLateFee <= 0)
+    if (strlen(vehicle.brand) == 0)
     {
-        printf("Invalid vehicle details. Please try again.\n");
+        printf("Brand cannot be empty.\n");
         return;
     }
 
-    // Format text fields before storing
     formatString(vehicle.brand);
+
+    readLine("Enter Model: ", vehicle.model, sizeof(vehicle.model));
+
+    if (strlen(vehicle.model) == 0)
+    {
+        printf("Model cannot be empty.\n");
+        return;
+    }
+
     formatString(vehicle.model);
+
+    readLine("Enter Year: ", input, sizeof(input));
+
+    vehicle.year = atoi(input);
+
+    if (vehicle.year < 1900 || vehicle.year > 2026)
+    {
+        printf("Invalid year. Please enter a year between 1900 and 2026.\n");
+        return;
+    }
+
+    readLine("Enter Registration Number: ", vehicle.registrationNumber, sizeof(vehicle.registrationNumber));
+
+    if (!isAlphanumeric(vehicle.registrationNumber))
+    {
+        printf("Invalid registration number. Only letters and numbers are allowed.\n");
+        return;
+    }
+
+    readLine("Enter Category: ", vehicle.category, sizeof(vehicle.category));
+
+    if (strlen(vehicle.category) == 0)
+    {
+        printf("Category cannot be empty.\n");
+        return;
+    }
+
     formatString(vehicle.category);
+
+    readLine("Enter Fuel Type: ", vehicle.fuelType, sizeof(vehicle.fuelType));
+
+    if (strlen(vehicle.fuelType) == 0)
+    {
+        printf("Fuel type cannot be empty.\n");
+        return;
+    }
+
     formatString(vehicle.fuelType);
+
+    readLine("Enter Transmission: ", vehicle.transmission, sizeof(vehicle.transmission));
+
+    if (strlen(vehicle.transmission) == 0)
+    {
+        printf("Transmission cannot be empty.\n");
+        return;
+    }
+
     formatString(vehicle.transmission);
 
-    // Set default values
+    readLine("Enter Daily Rate: ", input, sizeof(input));
+
+    vehicle.dailyRate = atof(input);
+
+    if (vehicle.dailyRate <= 0)
+    {
+        printf("Invalid daily rate. Please enter an amount greater than 0.\n");
+        return;
+    }
+
+    readLine("Enter Daily Late Fee: ", input, sizeof(input));
+
+    vehicle.dailyLateFee = atof(input);
+
+    if (vehicle.dailyLateFee <= 0)
+    {
+        printf("Invalid daily late fee. Please enter an amount greater than 0.\n");
+        return;
+    }
+
     vehicle.isAvailable = true;
     vehicle.onMaintainance = false;
 
     addVehicleDb(vehicle);
 }
+
 
 // Delete a vehicle
 void deleteVehicle()
@@ -367,9 +416,9 @@ void updateVehicle()
     {
         long year = strtol(newValue, &end, 10);
 
-        if (*end != '\0' || year < 1900 || year > 2030)
+        if (*end != '\0' || year < 1900 || year > 2026)
         {
-            printf("Invalid year.\n");
+            printf("Year must be a whole number from 1900 to 2026.\n");
             return;
         }
     }

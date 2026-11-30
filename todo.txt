@@ -35,7 +35,7 @@ Admin:
 - [ ] View All Rentals
 - [ ] Search Rentals
 - [ ] View Rental Details
-- [ ] Track Rental Status (Booked / Active / Completed / Cancelled)
+- [ ] Track Rental Status (Active / Completed / Cancelled)
 
 
 5. Vehicle Returns & Billing
@@ -69,8 +69,3 @@ Customer Dashboard:
 - [ ] Active Rentals
 - [ ] Rental History
 - [ ] Payment History
-
-
-Add extra fees on late rental return
-Seperate return for each car in rental
-Field limitations for database

@@ -99,6 +99,7 @@ void addRental()
 
             rental.vehicleIds[index] = vehicleId;
             rental.totalDays[index] = days;
+            rental.returned[index] = false;
 
             rental.vehicleCount++;
 
@@ -108,11 +109,10 @@ void addRental()
         // Display current rental summary
         float grandTotal = 0;
 
-
         printf("\n========================== CURRENT RENTAL ==========================\n");
-        printf("%-10s %-12s %-15s %-12s %-12s %-12s %-12s\n",
-            "Vehicle ID", "Brand", "Model", "Category", "Days", "Daily Rate", "Total");
-        printf("---------------------------------------------------------------------\n");
+        printf("%-10s %-12s %-15s %-12s %-12s %-12s %-12s %-10s\n",
+               "Vehicle ID", "Brand", "Model", "Category", "Days", "Daily Rate", "Total", "Returned");
+        printf("-------------------------------------------------------------------------------\n");
 
         for (int i = 0; i < rental.vehicleCount; i++)
         {
@@ -125,20 +125,21 @@ void addRental()
 
             float totalAmount = vehicle.dailyRate * rental.totalDays[i];
 
-            printf("%-10d %-12s %-15s %-12s %-12d %-12.2f %-12.2f\n",
-                vehicle.vehicleId,
-                vehicle.brand,
-                vehicle.model,
-                vehicle.category,
-                rental.totalDays[i],
-                vehicle.dailyRate,
-                totalAmount);
+            printf("%-10d %-12s %-15s %-12s %-12d %-12.2f %-12.2f %-10s\n",
+                   vehicle.vehicleId,
+                   vehicle.brand,
+                   vehicle.model,
+                   vehicle.category,
+                   rental.totalDays[i],
+                   vehicle.dailyRate,
+                   totalAmount,
+                   rental.returned[i] ? "Yes" : "No");
 
             grandTotal += totalAmount;
         }
 
-        printf("---------------------------------------------------------------------\n");
-        printf("%-73s %.2f\n", "Grand Total:", grandTotal);
+        printf("-------------------------------------------------------------------------------\n");
+        printf("%-83s %.2f\n", "Grand Total:", grandTotal);
         printf("=====================================================================\n");
 
         printf("\nGrand Total: %.2f\n", grandTotal);

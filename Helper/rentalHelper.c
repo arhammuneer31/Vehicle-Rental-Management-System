@@ -71,6 +71,7 @@ int addRentalDb(Rental rental)
             vehicle.dailyRate * rental.totalDays[i];
 
         rental.lateFees[i] = 0;
+        rental.returned[i] = false;
 
         rental.grandTotal += rental.totalAmounts[i];
     }
@@ -124,7 +125,7 @@ int addRentalDb(Rental rental)
         fprintf(file,
                 "rentalId,userId,startingDate,vehicleCount,"
                 "vehicleIds,totalDays,returnDates,totalAmounts,"
-                "lateFees,grandTotal,status\n");
+                "lateFees,returned,grandTotal,status\n");
     }
 
     fclose(file);
@@ -196,6 +197,16 @@ int addRentalDb(Rental rental)
                 rental.lateFees[i]);
     }
 
+    fprintf(file, ",");
+
+    // Insert returned flag for each vehicle: 1 returned, 0 still out
+    for (int i = 0; i < rental.vehicleCount; i++)
+    {
+        fprintf(file, "%s%d",
+                i == 0 ? "" : ";",
+                rental.returned[i] ? 1 : 0);
+    }
+
     // Insert grand total and rental status
     fprintf(file, ",%.2f,%s\n",
             rental.grandTotal,
@@ -220,6 +231,7 @@ int addRentalDb(Rental rental)
         printf("Rental Days: %d\n", rental.totalDays[i]);
         printf("Return Date: %s\n", rental.returnDates[i]);
         printf("Amount: %.2f\n", rental.totalAmounts[i]);
+        printf("Returned: %s\n", rental.returned[i] ? "Yes" : "No");
     }
 
     printf("\nGrand Total: %.2f\n", rental.grandTotal);
