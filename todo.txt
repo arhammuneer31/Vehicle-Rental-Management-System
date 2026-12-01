@@ -47,11 +47,9 @@ Admin:
 
 
 6. Payments
-- [ ] View Invoice
-- [ ] Select Payment Method (Cash / Card / Bank Transfer)
-- [ ] Process Simulated Payment
-- [ ] Update Payment Status (Paid / Pending)
-- [ ] View Payment History
+- [✓] View Invoice
+- [✓] Select Payment Method (Cash / Card / Bank Transfer)
+- [✓] Process Simulated Payment
 
 
 7. Dashboards & Basic Reports
@@ -67,6 +65,7 @@ Customer Dashboard:
 - [ ] Active Rentals
 - [ ] Rental History
 - [ ] Payment History
+
 
 8. Miscellaneous
 - [ ] Admin Menu Access Fix

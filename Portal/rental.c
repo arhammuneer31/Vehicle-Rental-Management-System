@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include <time.h>
+#include <windows.h>
 
 #include "../env.h"
 #include "../struct.c"
@@ -490,10 +492,16 @@ void returnRentalVehicle()
     {
         printf("Rental completed successfully!\n");
 
-        // Fetch the updated rental before displaying its invoice
-        // Rental updatedRental[MAX_RENTALS];
-        // filterRentalDb("rentalId", rentalIdString, updatedRental, MAX_RENTALS);
-        // viewInvoice(updatedRental[0]);
+        viewInvoiceDb(rental);
+
+        if (rental.grandTotal > 0)
+        {
+            processPayment(rental.grandTotal);
+        }
+        else
+        {
+            printf("\nNo payment is required.\n");
+        }
     }
 }
 
@@ -566,13 +574,28 @@ void cancelRental()
     {
         printf("\nRental cancelled successfully!\n");
 
-        // Fetch the updated rental before displaying its invoice
-        // Rental updatedRental[MAX_RENTALS];
-        // int count = filterRentalDb("rentalId", rentalIdString, updatedRental, MAX_RENTALS);
+        // Fetch updated rental details
+        count = filterRentalDb("rentalId", rentalIdString, results, MAX_RENTALS);
 
-        // if (count > 0 && updatedRental[0].grandTotal > 0)
-        // {
-        //     viewInvoice(updatedRental[0]);
-        // }
+        if (count <= 0)
+        {
+            printf("Unable to retrieve updated rental details.\n");
+            return;
+        }
+
+        rental = results[0];
+
+        // Display updated invoice
+        viewInvoiceDb(rental);
+
+        // Process payment if amount is greater than zero
+        if (rental.grandTotal > 0)
+        {
+            processPayment(rental.grandTotal);
+        }
+        else
+        {
+            printf("\nNo payment is required.\n");
+        }
     }
 }

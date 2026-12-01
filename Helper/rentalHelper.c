@@ -902,4 +902,176 @@ int cancelRentalDb(Rental rental)
     return 1;
 }
 
+// Display rental invoice
+void viewInvoiceDb(Rental rental)
+{
+    // Fetch customer details
+    FILE *userFile = openFile(USER_DATA);
+
+    if (userFile == NULL)
+    {
+        printf("Unable to retrieve customer details.\n");
+        return;
+    }
+
+    char line[512];
+    int userId, isAdmin;
+    char username[50], email[100], password[50];
+
+    char customerName[50] = "Unknown";
+
+    while (fgets(line, sizeof(line), userFile) != NULL)
+    {
+        if (sscanf(line, "%d,%49[^,],%99[^,],%49[^,],%d",
+                   &userId, username, email, password, &isAdmin) == 5)
+        {
+            if (userId == rental.userId)
+            {
+                strcpy(customerName, username);
+                break;
+            }
+        }
+    }
+
+    fclose(userFile);
+
+    printf("\n");
+    printf("============================================\n");
+    printf("                 V RENTAL                   \n");
+    printf("             INVOICE / RECEIPT               \n");
+    printf("============================================\n");
+
+    printf("Customer Name : %s\n", customerName);
+    printf("Rental ID     : %d\n", rental.rentalId);
+    printf("Starting Date : %s\n", rental.startingDate);
+    printf("Rental Status : %s\n", rental.status);
+
+    printf("--------------------------------------------\n");
+    printf("                 VEHICLES                   \n");
+    printf("--------------------------------------------\n");
+
+    float totalDeductions = 0;
+    float totalLateFees = 0;
+
+    for (int i = 0; i < rental.vehicleCount; i++)
+    {
+        Vehicle vehicle;
+
+        if (!getVehicleDetails(rental.vehicleIds[i], &vehicle))
+        {
+            printf("Unable to retrieve vehicle ID %d.\n",
+                   rental.vehicleIds[i]);
+            continue;
+        }
+
+        float originalAmount =
+            vehicle.dailyRate * rental.totalDays[i];
+
+        float deduction =
+            originalAmount - rental.totalAmounts[i];
+
+        if (deduction < 0)
+            deduction = 0;
+
+        totalDeductions += deduction;
+        totalLateFees += rental.lateFees[i];
+
+        printf("\nVehicle ID    : %d\n", rental.vehicleIds[i]);
+        printf("Vehicle       : %s %s\n",
+               vehicle.brand, vehicle.model);
+
+        printf("Daily Rate    : Rs. %.2f\n", vehicle.dailyRate);
+        printf("Daily Late Fee: Rs. %.2f\n", vehicle.dailyLateFee);
+
+        printf("Rental Days   : %d\n", rental.totalDays[i]);
+
+        printf("Rental Cost   : Rs. %.2f\n", originalAmount);
+
+        printf("Early Return Adjustment: Rs. %.2f\n", deduction);
+
+        printf("Additional Late Fee: Rs. %.2f\n",
+               rental.lateFees[i]);
+
+        printf("Return Date   : %s\n",
+               rental.returnDates[i]);
+
+        printf("--------------------------------------------\n");
+    }
+
+    printf("\n");
+    printf("Total Early Return Adjustments: Rs. %.2f\n", totalDeductions);
+    printf("Total Late Fees  : Rs. %.2f\n", totalLateFees);
+
+    printf("--------------------------------------------\n");
+    printf("GRAND TOTAL      : Rs. %.2f\n", rental.grandTotal);
+    printf("============================================\n");
+
+    printf("\n       THANK YOU FOR CHOOSING V RENTAL!\n");
+    printf("============================================\n");
+}
+
+// Process simulated payment
+void processPayment(float amount)
+{
+    char input[50];
+    char cardNumber[30];
+    char expiryMonth[5];
+    char expiryYear[5];
+    char cvc[5];
+
+    int choice;
+
+    printf("\n========== PAYMENT ==========\n");
+    printf("Amount to Pay: Rs. %.2f\n", amount);
+
+    printf("\n1. Card Payment\n");
+    printf("2. Cash Payment\n");
+
+    readLine("Select Payment Method: ", input, sizeof(input));
+
+    choice = atoi(input);
+
+    if (choice == 2)
+    {
+        printf("\nPlease pay Rs. %.2f at checkout.\n", amount);
+        printf("Thank you for choosing V Rental!\n");
+        return;
+    }
+
+    else if (choice == 1)
+    {
+        printf("\n========== CARD DETAILS ==========\n");
+
+        readLine("Enter Card Number: ",
+                 cardNumber, sizeof(cardNumber));
+
+        readLine("Enter Expiry Month: ",
+                 expiryMonth, sizeof(expiryMonth));
+
+        readLine("Enter Expiry Year: ",
+                 expiryYear, sizeof(expiryYear));
+
+        readLine("Enter CVC: ",
+                 cvc, sizeof(cvc));
+
+        // Simulate payment processing
+        srand((unsigned int)time(NULL));
+
+        int delay = (rand() % 5) + 3;
+
+        printf("\nPayment processing...\n");
+
+        Sleep(delay * 1000);
+
+        printf("\nPayment processed successfully!\n");
+        printf("Amount Paid: Rs. %.2f\n", amount);
+        printf("Thank you for choosing V Rental!\n");
+    }
+
+    else
+    {
+        printf("Invalid payment method.\n");
+    }
+}
+
 #endif
