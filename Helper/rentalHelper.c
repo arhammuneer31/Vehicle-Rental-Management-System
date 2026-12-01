@@ -410,6 +410,8 @@ void viewRental(Rental rental)
         Vehicle vehicle;
 
         printf("\nVehicle %d\n", i + 1);
+        printf("Vehicle ID: %d\n", rental.vehicleIds[i]);
+        printf("Returned: %s\n", rental.returned[i] ? "Yes" : "No");
 
         if (getVehicleDetails(rental.vehicleIds[i], &vehicle))
         {
@@ -514,6 +516,390 @@ int viewAllRentalsDb(Rental results[], int maxResults)
 
     fclose(file);
     return count;
+}
+
+// Formats the rental record by adding colons (:) between multivalue fields
+void formatRentalRecord(FILE *file, Rental rental)
+{
+    fprintf(file, "%d,%d,%s,%d,",
+            rental.rentalId,
+            rental.userId,
+            rental.startingDate,
+            rental.vehicleCount);
+
+    for (int i = 0; i < rental.vehicleCount; i++)
+    {
+        fprintf(file, "%s%d",
+                i == 0 ? "" : ";",
+                rental.vehicleIds[i]);
+    }
+
+    fprintf(file, ",");
+
+    for (int i = 0; i < rental.vehicleCount; i++)
+    {
+        fprintf(file, "%s%d",
+                i == 0 ? "" : ";",
+                rental.totalDays[i]);
+    }
+
+    fprintf(file, ",");
+
+    for (int i = 0; i < rental.vehicleCount; i++)
+    {
+        fprintf(file, "%s%s",
+                i == 0 ? "" : ";",
+                rental.returnDates[i]);
+    }
+
+    fprintf(file, ",");
+
+    for (int i = 0; i < rental.vehicleCount; i++)
+    {
+        fprintf(file, "%s%.2f",
+                i == 0 ? "" : ";",
+                rental.totalAmounts[i]);
+    }
+
+    fprintf(file, ",");
+
+    for (int i = 0; i < rental.vehicleCount; i++)
+    {
+        fprintf(file, "%s%.2f",
+                i == 0 ? "" : ";",
+                rental.lateFees[i]);
+    }
+
+    fprintf(file, ",");
+
+    for (int i = 0; i < rental.vehicleCount; i++)
+    {
+        fprintf(file, "%s%d",
+                i == 0 ? "" : ";",
+                rental.returned[i] ? 1 : 0);
+    }
+
+    fprintf(file, ",%.2f,%s\n",
+            rental.grandTotal,
+            rental.status);
+}
+
+// Update a rental record in the database
+int updateRentalDb(Rental rental)
+{
+    FILE *file = openFile(RENTAL_DATA);
+
+    if (file == NULL)
+    {
+        return -1;
+    }
+
+    FILE *temp = fopen(TEMP_DATA, "w");
+
+    if (temp == NULL)
+    {
+        printf("Error creating temporary file.\n");
+        fclose(file);
+        return -1;
+    }
+
+    fprintf(temp, "rentalId,userId,startingDate,vehicleCount,vehicleIds,totalDays,returnDates,totalAmounts,lateFees,returned,grandTotal,status\n");
+
+    char line[2048];
+    int currentId;
+    int found = 0;
+
+    while (fgets(line, sizeof(line), file) != NULL)
+    {
+        if (sscanf(line, "%d,", &currentId) == 1 && currentId == rental.rentalId)
+        {
+            found = 1;
+            formatRentalRecord(temp, rental);
+        }
+        else
+        {
+            fputs(line, temp);
+        }
+    }
+
+    fclose(file);
+    fclose(temp);
+
+    if (!found)
+    {
+        remove(TEMP_DATA);
+        return 0;
+    }
+
+    if (remove(RENTAL_DATA) != 0)
+    {
+        remove(TEMP_DATA);
+        return -1;
+    }
+
+    if (rename(TEMP_DATA, RENTAL_DATA) != 0)
+        return -1;
+
+    return 1;
+}
+
+// Return an individual vehicle from a rental
+int returnRentalVehicleDb(int rentalId, int vehicleId)
+{
+    Rental results[MAX_RENTALS];
+
+    char rentalIdString[20];
+    sprintf(rentalIdString, "%d", rentalId);
+
+    int count = filterRentalDb("rentalId", rentalIdString, results, MAX_RENTALS);
+
+    if (count <= 0)
+    {
+        return count == -1 ? -1 : 0;
+    }
+
+    Rental rental = results[0];
+
+    // Find the vehicle inside this rental
+    int vehicleIndex = -1;
+
+    for (int i = 0; i < rental.vehicleCount; i++)
+    {
+        if (rental.vehicleIds[i] == vehicleId)
+        {
+            vehicleIndex = i;
+            break;
+        }
+    }
+
+    if (vehicleIndex == -1)
+    {
+        printf("Entered vehicle ID does not belong in the rental.\n");
+        return 0;
+    }
+
+    // Check whether the vehicle has already been returned
+    if (rental.returned[vehicleIndex])
+    {
+        printf("This vehicle has already been returned.\n");
+        return 0;
+    }
+
+    // Fetch vehicle details
+    Vehicle vehicle;
+
+    if (!getVehicleDetails(vehicleId, &vehicle))
+    {
+        printf("Unable to retrieve vehicle details.\n");
+        return 0;
+    }
+
+    // Get today's date
+    time_t currentTime = time(NULL);
+    struct tm *currentDate = localtime(&currentTime);
+
+    if (currentDate == NULL)
+        return -1;
+
+    char actualReturnDate[20];
+
+    strftime(actualReturnDate, sizeof(actualReturnDate),
+             "%Y-%m-%d", currentDate);
+
+    // Calculate difference between expected and actual return dates
+    int difference = dateDifference(
+        rental.returnDates[vehicleIndex],
+        actualReturnDate
+    );
+
+    if (difference > 0)
+    {
+        // Vehicle returned early
+        float refund = vehicle.dailyRate * difference;
+
+        rental.totalAmounts[vehicleIndex] -= refund;
+
+        printf("\nVehicle returned %d day(s) early.\n", difference);
+        printf("Amount reduced: %.2f\n", refund);
+    }
+    else if (difference < 0)
+    {
+        // Vehicle returned late
+        int lateDays = abs(difference);
+
+        rental.lateFees[vehicleIndex] =
+            vehicle.dailyLateFee * lateDays;
+
+        printf("\nVehicle returned %d day(s) late.\n", lateDays);
+        printf("Late fee: %.2f\n", rental.lateFees[vehicleIndex]);
+    }
+    else
+    {
+        printf("\nVehicle returned on time.\n");
+    }
+
+    // Update actual return date
+    strcpy(rental.returnDates[vehicleIndex], actualReturnDate);
+
+    // Mark vehicle as returned
+    rental.returned[vehicleIndex] = true;
+
+    // Recalculate grand total
+    rental.grandTotal = 0;
+
+    for (int i = 0; i < rental.vehicleCount; i++)
+    {
+        rental.grandTotal += rental.totalAmounts[i];
+        rental.grandTotal += rental.lateFees[i];
+    }
+
+    // Check whether all vehicles have been returned
+    bool allReturned = true;
+
+    for (int i = 0; i < rental.vehicleCount; i++)
+    {
+        if (!rental.returned[i])
+        {
+            allReturned = false;
+            break;
+        }
+    }
+
+    if (allReturned)
+    {
+        strcpy(rental.status, "Completed");
+    }
+
+    // Update rental in database
+    int result = updateRentalDb(rental);
+
+    if (result != 1)
+    {
+        return result == -1 ? -1 : 0;
+    }
+
+    // Make the returned vehicle available again
+    updateVehicleAvailability(vehicleId, true);
+
+    printf("\nVehicle returned successfully!\n");
+    printf("Updated Rental Total: %.2f\n", rental.grandTotal);
+
+    if (allReturned)
+    {
+        printf("\nAll vehicles have been returned.\n");
+        printf("Rental ID %d is now Completed.\n", rental.rentalId);
+
+        return 2;
+    }
+
+    return 1;
+}
+
+// Cancel a rental
+int cancelRentalDb(Rental rental)
+{
+    // Get today's date
+    time_t currentTime = time(NULL);
+    struct tm *currentDate = localtime(&currentTime);
+
+    if (currentDate == NULL)
+    {
+        return -1;
+    }
+
+    char actualReturnDate[20];
+
+    strftime(actualReturnDate, sizeof(actualReturnDate), "%Y-%m-%d", currentDate);
+
+    // Process all vehicles in the rental
+    for (int i = 0; i < rental.vehicleCount; i++)
+    {
+        // Skip vehicles that have already been returned
+        if (rental.returned[i])
+        {
+            continue;
+        }
+
+        // Fetch vehicle details
+        Vehicle vehicle;
+
+        if (!getVehicleDetails(rental.vehicleIds[i], &vehicle))
+        {
+            return 0;
+        }
+
+        // Calculate difference between expected and actual return dates
+        int difference = dateDifference(rental.returnDates[i], actualReturnDate);
+
+        if (difference > 0)
+        {
+            // Vehicle returned early
+            float refund = vehicle.dailyRate * difference;
+
+            rental.totalAmounts[i] -= refund;
+
+            printf("\nVehicle ID %d returned %d day(s) early.\n",rental.vehicleIds[i], difference);
+
+            printf("Amount reduced: %.2f\n", refund);
+        }
+        else if (difference < 0)
+        {
+            // Vehicle returned late
+            int lateDays = abs(difference);
+
+            rental.lateFees[i] = vehicle.dailyLateFee * lateDays;
+
+            printf("\nVehicle ID %d returned %d day(s) late.\n", rental.vehicleIds[i], lateDays);
+
+            printf("Late fee: %.2f\n", rental.lateFees[i]);
+        }
+        else
+        {
+            printf("\nVehicle ID %d returned on time.\n", rental.vehicleIds[i]);
+        }
+
+        // Update actual return date
+        strcpy(rental.returnDates[i], actualReturnDate);
+
+        // Mark vehicle as returned
+        rental.returned[i] = true;
+    }
+
+    // Recalculate grand total
+    rental.grandTotal = 0;
+
+    for (int i = 0; i < rental.vehicleCount; i++)
+    {
+        rental.grandTotal += rental.totalAmounts[i];
+        rental.grandTotal += rental.lateFees[i];
+    }
+
+    // Update rental status
+    strcpy(rental.status, "Cancelled");
+
+    // Update rental in database
+    int result = updateRentalDb(rental);
+
+    if (result != 1)
+    {
+        return result == -1 ? -1 : 0;
+    }
+
+    // Make all vehicles in the rental available again
+    for (int i = 0; i < rental.vehicleCount; i++)
+    {
+        updateVehicleAvailability(rental.vehicleIds[i], true);
+    }
+
+    printf("\nRental ID: %d\n", rental.rentalId);
+    printf("Cancellation Total: %.2f\n", rental.grandTotal);
+
+    if (rental.grandTotal == 0)
+    {
+        printf("No payment is required for this cancellation.\n");
+    }
+
+    return 1;
 }
 
 #endif

@@ -34,18 +34,16 @@ Admin:
 - [✓] View All Rentals
 - [✓] Search Rentals
 - [✓] View Rental Details
-- [✓] Track Rental Status (Active / Completed / Cancelled)
 
 
 5. Vehicle Returns & Billing
-- [ ] Select an Active Rental for Return
-- [ ] Record Actual Return Date
-- [ ] Calculate Late Return Charges
-- [ ] Calculate Final Rental Amount
-- [ ] Generate Invoice
-- [ ] Update Rental Status to Completed
-- [ ] Update Vehicle Status to Available
-- [ ] Cancel an Eligible Booking
+- [✓] Select an Active Rental for Return
+- [✓] Record Actual Return Date
+- [✓] Calculate Late Return Charges
+- [✓] Calculate Final Rental Amount
+- [✓] Update Rental Status to Completed
+- [✓] Update Vehicle Status to Available
+- [✓] Cancel an Eligible Booking
 
 
 6. Payments
@@ -69,3 +67,8 @@ Customer Dashboard:
 - [ ] Active Rentals
 - [ ] Rental History
 - [ ] Payment History
+
+8. Miscellaneous
+- [ ] Admin Menu Access Fix
+- [ ] Customer Menu Access Fix
+- [ ] Beautify Menus

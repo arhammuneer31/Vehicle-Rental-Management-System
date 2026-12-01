@@ -196,4 +196,38 @@ bool isAlphanumeric(const char stringValue[])
     return true;
 }
 
+/*
+Calculate the difference between two dates
+Positive means first date is date1 > date2
+Negative means first date is date1 < date2
+*/
+int dateDifference(const char date1[], const char date2[])
+{
+    struct tm firstDate = {0};
+    struct tm secondDate = {0};
+
+    int year, month, day;
+
+    if (sscanf(date1, "%d-%d-%d", &year, &month, &day) != 3)
+        return 0;
+
+    firstDate.tm_year = year - 1900;
+    firstDate.tm_mon = month - 1;
+    firstDate.tm_mday = day;
+    firstDate.tm_hour = 12;
+
+    if (sscanf(date2, "%d-%d-%d", &year, &month, &day) != 3)
+        return 0;
+
+    secondDate.tm_year = year - 1900;
+    secondDate.tm_mon = month - 1;
+    secondDate.tm_mday = day;
+    secondDate.tm_hour = 12;
+
+    time_t firstTime = mktime(&firstDate);
+    time_t secondTime = mktime(&secondDate);
+
+    return (int)(difftime(firstTime, secondTime) / (60 * 60 * 24));
+}
+
 #endif

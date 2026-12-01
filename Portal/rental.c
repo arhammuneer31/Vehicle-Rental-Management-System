@@ -403,3 +403,176 @@ void viewAllRentals()
     }
 }
 
+// Return a vehicle from a rental
+void returnRentalVehicle()
+{
+    char input[20];
+
+    Rental results[MAX_RENTALS];
+
+    printf("\n========== RETURN RENTAL VEHICLE ==========\n");
+
+    readLine("Enter Rental ID: ", input, sizeof(input));
+
+    int rentalId = atoi(input);
+
+    if (rentalId <= 0)
+    {
+        printf("Invalid rental ID.\n");
+        return;
+    }
+
+    // Fetch rental details
+    char rentalIdString[20];
+    sprintf(rentalIdString, "%d", rentalId);
+
+    int count = filterRentalDb(
+        "rentalId",
+        rentalIdString,
+        results,
+        MAX_RENTALS
+    );
+
+    if (count == -1)
+    {
+        printf("Unable to fetch rental details.\n");
+        return;
+    }
+
+    if (count == 0)
+    {
+        printf("Rental not found.\n");
+        return;
+    }
+
+    Rental rental = results[0];
+
+    // Ensure customers can only return their own rentals
+    if (!isCurrentUserAdmin() && rental.userId != getCurrentUserId())
+    {
+        printf("Incorrect Rental ID entered. Please try again.\n");
+        return;
+    }
+
+    if (strcmp(rental.status, "Active") != 0)
+    {
+        printf("This rental is not active.\n");
+        return;
+    }
+
+    viewRental(rental);
+
+    readLine("\nEnter Vehicle ID to return: ", input, sizeof(input));
+
+    int vehicleId = atoi(input);
+
+    if (vehicleId <= 0)
+    {
+        printf("Invalid vehicle ID.\n");
+        return;
+    }
+
+    int result = returnRentalVehicleDb(rentalId, vehicleId);
+
+    if (result == -1)
+    {
+        printf("An error occurred while returning the vehicle.\n");
+    }
+    else if (result == 0)
+    {
+        printf("Vehicle could not be returned.\n");
+    }
+    else if (result == 1)
+    {
+        printf("Other vehicles are still part of this active rental.\n");
+    }
+    else if (result == 2)
+    {
+        printf("Rental completed successfully!\n");
+
+        // Fetch the updated rental before displaying its invoice
+        // Rental updatedRental[MAX_RENTALS];
+        // filterRentalDb("rentalId", rentalIdString, updatedRental, MAX_RENTALS);
+        // viewInvoice(updatedRental[0]);
+    }
+}
+
+// Cancel an active rental
+void cancelRental()
+{
+    char input[20];
+
+    Rental results[MAX_RENTALS];
+
+    printf("\n========== CANCEL RENTAL ==========\n");
+
+    readLine("Enter Rental ID: ", input, sizeof(input));
+
+    int rentalId = atoi(input);
+
+    if (rentalId <= 0)
+    {
+        printf("Invalid rental ID.\n");
+        return;
+    }
+
+    // Fetch rental details
+    char rentalIdString[20];
+    sprintf(rentalIdString, "%d", rentalId);
+
+    int count = filterRentalDb("rentalId", rentalIdString, results, MAX_RENTALS);
+
+    if (count == -1)
+    {
+        printf("Unable to fetch rental details.\n");
+        return;
+    }
+
+    if (count == 0)
+    {
+        printf("Rental not found.\n");
+        return;
+    }
+
+    Rental rental = results[0];
+
+    // Ensure customers can only cancel their own rentals
+    if (!isCurrentUserAdmin() && rental.userId != getCurrentUserId())
+    {
+        printf("Incorrect Rental ID entered. Please try again.\n");
+        return;
+    }
+
+    // Only active rentals can be cancelled
+    if (strcmp(rental.status, "Active") != 0)
+    {
+        printf("This rental cannot be cancelled because it is not active.\n");
+        return;
+    }
+
+    viewRental(rental);
+
+    int result = cancelRentalDb(rental);
+
+    if (result == -1)
+    {
+        printf("An error occurred while cancelling the rental.\n");
+    }
+    else if (result == 0)
+    {
+        printf("Rental could not be cancelled.\n");
+    }
+    else if (result == 1)
+    {
+        printf("\nRental cancelled successfully!\n");
+
+        // Fetch the updated rental before displaying its invoice
+        // Rental updatedRental[MAX_RENTALS];
+        // int count = filterRentalDb("rentalId", rentalIdString, updatedRental, MAX_RENTALS);
+
+        // if (count > 0 && updatedRental[0].grandTotal > 0)
+        // {
+        //     viewInvoice(updatedRental[0]);
+        // }
+    }
+}
